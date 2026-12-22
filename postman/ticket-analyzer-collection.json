@@ -1,0 +1,101 @@
+{
+  "info": {
+    "name": "AI Support Ticket Analyzer API",
+    "description": "Complete Postman collection for testing authentication, ticket retrieval, deterministic priority calculation, AI analysis, saving, and resetting.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{username}}", "type": "string" },
+      { "key": "password", "value": "{{password}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "username", "value": "alice" },
+    { "key": "password", "value": "agent123" },
+    { "key": "ticketId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Current User (Auth Me)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "Get Assigned Tickets",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tickets/assigned"
+      }
+    },
+    {
+      "name": "Filter Assigned Tickets (P1)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/tickets/assigned?priority=P1",
+          "host": ["{{baseUrl}}"],
+          "path": ["tickets", "assigned"],
+          "query": [{ "key": "priority", "value": "P1" }]
+        }
+      }
+    },
+    {
+      "name": "Get Ticket By ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tickets/{{ticketId}}"
+      }
+    },
+    {
+      "name": "Analyze Ticket (Preview)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Production SSO Login Returning HTTP 500\",\n  \"description\": \"Users across all regions cannot sign in via corporate SSO after certificate rotation.\",\n  \"serviceCategory\": \"Authentication & Identity\",\n  \"impact\": \"ENTERPRISE_WIDE\",\n  \"urgency\": \"CRITICAL\",\n  \"errorMessage\": \"OAuth2AuthenticationException: invalid_signature on JWK kid=prod-2026-12\"\n}"
+        },
+        "url": "{{baseUrl}}/tickets/{{ticketId}}/analyze"
+      }
+    },
+    {
+      "name": "Save Ticket & AI Analysis",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Production SSO Login Returning HTTP 500\",\n  \"description\": \"Users across all regions cannot sign in via corporate SSO after certificate rotation.\",\n  \"serviceCategory\": \"Authentication & Identity\",\n  \"impact\": \"ENTERPRISE_WIDE\",\n  \"urgency\": \"CRITICAL\",\n  \"errorMessage\": \"OAuth2AuthenticationException: invalid_signature on JWK kid=prod-2026-12\"\n}"
+        },
+        "url": "{{baseUrl}}/tickets/{{ticketId}}/save-analysis"
+      }
+    },
+    {
+      "name": "Get Saved Analysis",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tickets/{{ticketId}}/analysis"
+      }
+    },
+    {
+      "name": "Reset Analysis",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/tickets/{{ticketId}}/analysis"
+      }
+    }
+  ]
+}
